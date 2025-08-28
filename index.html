@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>I’m Sorry Game</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.6.0/p5.js"></script>
+  </head>
+  <body>
+    <script>
+      let basket;
+      let hearts = [];
+      let score = 0;
+      let gameOver = false;
+      let leftPressed = false, rightPressed = false;
+
+      function setup() {
+        createCanvas(600, 600);
+        basket = new Basket();
+        for (let i = 0; i < 2; i++) {
+          hearts.push(new Heart(random(width), random(-200, -20)));
+        }
+      }
+
+      function draw() {
+        drawGradient(color(255,182,193), color(148,0,211));
+
+        if (!gameOver) {
+          basket.show();
+          basket.move();
+
+          for (let h of hearts) {
+            h.show();
+            h.update();
+
+            if (h.hits(basket)) {
+              score++;
+              h.reset();
+            }
+
+            if (h.y > height) {
+              h.reset();
+            }
+          }
+
+          fill(255);
+          textSize(24);
+          textStyle(ITALIC);
+          text("Score: " + score, 20, 40);
+
+          if (score >= 10) {
+            gameOver = true;
+          }
+
+          // Draw mobile buttons
+          drawButtons();
+        } else {
+          textAlign(CENTER, CENTER);
+          textSize(28);
+          fill(255);
+          textStyle(ITALIC);
+          text("I didn’t mean to call you ugly.", width/2, height/2 - 30);
+          fill(220,20,60);
+          text("You are beautiful ❤️ I’m sorry 💙", width/2, height/2 + 20);
+        }
+      }
+
+      // Basket class
+      class Basket {
+        constructor() {
+          this.x = width/2 - 50;
+          this.y = height - 60;
+          this.w = 100;
+          this.h = 30;
+        }
+
+        show() {
+          fill(139,69,19);
+          rect(this.x, this.y, this.w, this.h, 10);
+          fill(205,133,63);
+          rect(this.x, this.y-10, this.w, this.h/2, 10);
+        }
+
+        move() {
+          if ((keyIsDown(LEFT_ARROW) || leftPressed) && this.x > 0) {
+            this.x -= 6;
+          }
+          if ((keyIsDown(RIGHT_ARROW) || rightPressed) && this.x + this.w < width) {
+            this.x += 6;
+          }
+        }
+      }
+
+      // Heart class
+      class Heart {
+        constructor(x, y) {
+          this.x = x;
+          this.y = y;
+          this.size = 32;
+        }
+
+        show() {
+          textSize(this.size);
+          text("❤️", this.x, this.y);
+        }
+
+        update() {
+          this.y += 2; // slower fall
+        }
+
+        reset() {
+          this.x = random(width);
+          this.y = random(-200, -20);
+        }
+
+        hits(basket) {
+          return this.x > basket.x && this.x < basket.x + basket.w &&
+                 this.y > basket.y && this.y < basket.y + basket.h;
+        }
+      }
+
+      // Gradient background
+      function drawGradient(c1, c2) {
+        for (let y = 0; y < height; y++) {
+          let inter = map(y, 0, height, 0, 1);
+          let c = lerpColor(c1, c2, inter);
+          stroke(c);
+          line(0, y, width, y);
+        }
+      }
+
+      // --- Mobile Buttons ---
+      function drawButtons() {
+        fill(255, 100);
+        rect(30, height - 80, 60, 60, 15);
+        rect(width - 90, height - 80, 60, 60, 15);
+        fill(255);
+        textSize(32);
+        textAlign(CENTER, CENTER);
+        text("⬅️", 60, height - 50);
+        text("➡️", width - 60, height - 50);
+      }
+
+      function touchStarted() {
+        // check if touching left button
+        if (mouseX > 30 && mouseX < 90 && mouseY > height - 80 && mouseY < height - 20) {
+          leftPressed = true;
+        }
+        // check if touching right button
+        if (mouseX > width - 90 && mouseX < width - 30 && mouseY > height - 80 && mouseY < height - 20) {
+          rightPressed = true;
+        }
+      }
+
+      function touchEnded() {
+        leftPressed = false;
+        rightPressed = false;
+      }
+    </script>
+  </body>
+</html>
+
